@@ -172,6 +172,16 @@ int l_move_quest(lua_State *L)
     lua_pushboolean(L, ok);
     return 1;
 }
+
+// rebuild the power bar after a system is installed mid-run (same call Hyperspace makes when it removes one)
+int l_refresh_systems(lua_State *L)
+{
+    WorldManager *w = G_->GetWorld();
+    bool ok = w && w->bStartedGame && w->commandGui;
+    if (ok) w->commandGui->sysControl.CreateSystemBoxes();
+    lua_pushboolean(L, ok);
+    return 1;
+}
 }
 
 void streamermod_lua_register(lua_State *L)
@@ -181,6 +191,7 @@ void streamermod_lua_register(lua_State *L)
         {"result", l_result},
         {"force_jump", l_force_jump},
         {"move_quest", l_move_quest},
+        {"refresh_systems", l_refresh_systems},
         {nullptr, nullptr},
     };
     luaL_newlib(L, fns);
