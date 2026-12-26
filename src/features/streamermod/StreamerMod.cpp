@@ -4,6 +4,8 @@
 //   Streamer.result()               -> status, body once a request has finished (nothing while pending).
 //                                      status < 0 means a network error.
 //   Streamer.force_jump(index)      -> jump to starMap.locations[index] next frame, linked or not.
+//   Streamer.move_quest(from, to)   -> move the quest at locations[from] onto locations[to] (events swap),
+//                                      updating StarMap::addedQuests so the move survives save + reload.
 // Only one server per session, and only its /api/sync endpoint: other mods can't use this to reach elsewhere.
 #include "Global.h"
 #include "luaInclude.h"
@@ -11,6 +13,7 @@
 #include <mutex>
 #include <string>
 #include <thread>
+#include <utility>
 #ifdef _WIN32
 #include <windows.h>
 #include <winhttp.h>
@@ -144,6 +147,31 @@ int l_force_jump(lua_State *L)
     lua_pushboolean(L, ok);
     return 1;
 }
+
+int l_move_quest(lua_State *L)
+{
+    lua_Integer from = luaL_checkinteger(L, 1), to = luaL_checkinteger(L, 2);
+    WorldManager *w = G_->GetWorld();
+    StarMap *m = w && w->bStartedGame ? &w->starMap : nullptr;
+    lua_Integer n = m ? (lua_Integer)m->locations.size() : 0;
+    bool ok = m && from >= 0 && from < n && to >= 0 && to < n && from != to;
+    if (ok)
+    {
+        Location *a = m->locations[from], *b = m->locations[to];
+        ok = a->questLoc && !b->questLoc && b->visited == 0 && b != m->currentLoc;
+        if (ok)
+        {
+            std::swap(a->event, b->event);
+            a->questLoc = false;
+            b->questLoc = true;
+            // Hyperspace's SaveGame drops addedQuests entries whose beacon lost its quest marker
+            for (auto &q : m->addedQuests)
+                if (q.second == (int)from) q.second = (int)to;
+        }
+    }
+    lua_pushboolean(L, ok);
+    return 1;
+}
 }
 
 void streamermod_lua_register(lua_State *L)
@@ -152,6 +180,7 @@ void streamermod_lua_register(lua_State *L)
         {"sync", l_sync},
         {"result", l_result},
         {"force_jump", l_force_jump},
+        {"move_quest", l_move_quest},
         {nullptr, nullptr},
     };
     luaL_newlib(L, fns);
