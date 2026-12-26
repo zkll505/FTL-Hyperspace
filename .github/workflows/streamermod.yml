@@ -1,0 +1,25 @@
+name: 'Streamer Mod: Windows build'
+on:
+  push:
+    branches: [streamermod]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Build Windows release
+        run: buildscripts/windows/build-releaseonly-from-docker.sh
+        env:
+          HS_BUILD_BRANCH: ${{ github.ref_name }}
+          HS_BUILD_HASH: ${{ github.sha }}
+
+      - name: Store Hyperspace.dll
+        uses: actions/upload-artifact@v7
+        with:
+          name: Hyperspace-StreamerMod
+          path: build-windows-release/Hyperspace.dll
+          if-no-files-found: error

@@ -932,7 +932,7 @@ playerVariableType playerVariables;
 %rename("%s") LocationEvent::Choice::requirement;
 %rename("%s") LocationEvent::Choice::hiddenReward;
 %rename("%s") LocationEvent::text;
-//%rename("%s") LocationEvent::ship; ShipEvent not exposed
+%rename("%s") LocationEvent::ship; // Streamer Mod: only the fields below are exposed
 %rename("%s") LocationEvent::stuff;
 %rename("%s") LocationEvent::environment;
 %rename("%s") LocationEvent::environmentTarget;
@@ -1357,6 +1357,8 @@ We can expose them once the root cause is identified and the crash is fixed.
 ////%rename("%s") StarMap::position; // umm... FocusWindow has a position too, which position is this going to map to?
 // TODO: Maybe one of the members in StarMap (that are not exposed) could help to determine how many free event locations are left so an event can be chosen to spawn in the current sector or next sector?
 %rename("%s") StarMap::dangerZone;
+%rename("%s") StarMap::dangerZoneRadius; // Streamer Mod: the fleet is a circle
+%immutable StarMap::dangerZoneRadius;
 %rename("%s") StarMap::bMapRevealed;
 %rename("%s") StarMap::pursuitDelay;
 //%rename("%s") StarMap::outOfFuel;
@@ -1442,6 +1444,15 @@ We can expose them once the root cause is identified and the crash is fixed.
 %rename("%s") ShipEvent::shipSeed;
 */
 
+// Streamer Mod: minimal ShipEvent so the enemy at a beacon can be read and swapped before arrival
+%nodefaultctor ShipEvent;
+%rename("%s") ShipEvent;
+%rename("%s") ShipEvent::present;
+%rename("%s") ShipEvent::name;
+%rename("%s") ShipEvent::blueprint;
+%rename("%s") ShipEvent::auto_blueprint;
+%rename("%s") ShipEvent::hostile;
+
 %rename("%s") EventGenerator;
 %rename("%s") EventGenerator::CreateEvent;
 %rename("%s") EventGenerator::GetBaseEvent;
@@ -1525,6 +1536,7 @@ We can expose them once the root cause is identified and the crash is fixed.
 %rename("%s") Location::planet;
 %rename("%s") Location::space;
 %rename("%s") Location::fleetChanging;
+%rename("%s") Location::questLoc; // Streamer Mod: QUEST marker
 %rename("%s") Location::planetImage;
 %rename("%s") Location::spaceImage;
 

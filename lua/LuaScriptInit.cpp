@@ -2,6 +2,8 @@
 #include <string>
 #include "luaGlobal.h"
 
+void streamermod_lua_register(lua_State* lua); // src/features/streamermod/StreamerMod.cpp
+
 /*
     TODO Stuff
     - Have a `global_run` (or `global`) table that contents is saved with the run (functions not allowed to be inserted into the table, data only)
@@ -103,6 +105,7 @@ LuaScriptInit::LuaScriptInit()
     luaL_openlibs(lua); // Load Lua libraries (we restricted what libraries can load in linit.c)
 
     hsluaglobal_register(lua);
+    streamermod_lua_register(lua);
     this->m_libScript = new LuaLibScript(lua);
     luaopen_Hyperspace(lua);
     lua_pop(lua, 2);
