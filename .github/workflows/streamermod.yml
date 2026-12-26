@@ -7,6 +7,8 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write # to publish the release
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -23,3 +25,14 @@ jobs:
           name: Hyperspace-StreamerMod
           path: build-windows-release/Hyperspace.dll
           if-no-files-found: error
+
+      # Public download, no GitHub login needed. Newest build is always at
+      # https://github.com/<owner>/FTL-Hyperspace/releases/latest/download/Hyperspace.dll
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "streamermod-${{ github.run_number }}" build-windows-release/Hyperspace.dll \
+            --repo "${{ github.repository }}" --target "${{ github.sha }}" \
+            --title "Streamer Mod build ${{ github.run_number }}" \
+            --notes "Hyperspace 1.23.2 + Streamer Mod (commit ${{ github.sha }}). Needs FTL 1.6.9 on Windows: put Hyperspace.dll and Hyperspace's xinput1_4.dll next to FTLGame.exe, then patch Hyperspace.ftl first and StreamerMod.ftl after it in Slipstream."
