@@ -205,6 +205,14 @@ int l_set_weather(lua_State *L)
     return 1;
 }
 
+// how far the rebel fleet moves on the next jump (0 while a fleet delay is running)
+int l_fleet_step(lua_State *L)
+{
+    WorldManager *w = G_->GetWorld();
+    lua_pushinteger(L, w && w->bStartedGame ? w->starMap.GetNextDangerMove() : 0);
+    return 1;
+}
+
 // change one player crew member's race (index into the ship's vCrewList), the way Hyperspace's transformRace power does
 int l_set_race(lua_State *L)
 {
@@ -235,6 +243,7 @@ void streamermod_lua_register(lua_State *L)
         {"run_current", l_run_current},
         {"set_weather", l_set_weather},
         {"set_race", l_set_race},
+        {"fleet_step", l_fleet_step},
         {nullptr, nullptr},
     };
     luaL_newlib(L, fns);
