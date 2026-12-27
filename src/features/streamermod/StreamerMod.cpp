@@ -200,7 +200,19 @@ int l_set_weather(lua_State *L)
     lua_Integer env = luaL_checkinteger(L, 1), target = luaL_optinteger(L, 2, 0);
     WorldManager *w = G_->GetWorld();
     bool ok = w && w->bStartedGame && env >= 0 && env <= 6;
-    if (ok) w->ModifyEnvironment((int)env, (int)target);
+    if (ok)
+    {
+        // ModifyEnvironment only adds a hazard, so clear the old one first (as Hyperspace's removeHazards does)
+        SpaceManager &s = w->space;
+        s.asteroidGenerator.bRunning = false;
+        s.SetPulsarLevel(false);
+        s.SetPlanetaryDefense(false, 0);
+        s.SetFireLevel(false);
+        s.nebulaClouds.clear();
+        s.bStorm = false;
+        s.bNebula = false;
+        if (env) w->ModifyEnvironment((int)env, (int)target);
+    }
     lua_pushboolean(L, ok);
     return 1;
 }

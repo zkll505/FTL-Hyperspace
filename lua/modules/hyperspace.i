@@ -3035,6 +3035,7 @@ We can expose them once the root cause is identified and the crash is fixed.
 %rename("%s") CrewBlueprint::RandomSkills;
 %rename("%s") CrewBlueprint::RenderIcon;
 %rename("%s") CrewBlueprint::RenderSkill;
+%rename("%s") CrewBlueprint::crewName; // Streamer Mod: name a crew reward
 %rename("%s") CrewBlueprint::crewNameLong;
 %rename("%s") CrewBlueprint::powers;
 %rename("%s") CrewBlueprint::male;
