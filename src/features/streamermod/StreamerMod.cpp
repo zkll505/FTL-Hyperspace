@@ -182,6 +182,16 @@ int l_refresh_systems(lua_State *L)
     lua_pushboolean(L, ok);
     return 1;
 }
+
+// show the event at the player's beacon now, no jump: Lua puts a custom event there first (same call Hyperspace's LoadEvent makes)
+int l_run_current(lua_State *L)
+{
+    WorldManager *w = G_->GetWorld();
+    bool ok = w && w->bStartedGame && w->commandGui && w->starMap.currentLoc && w->starMap.currentLoc->event;
+    if (ok) w->UpdateLocation(w->starMap.currentLoc->event);
+    lua_pushboolean(L, ok);
+    return 1;
+}
 }
 
 void streamermod_lua_register(lua_State *L)
@@ -192,6 +202,7 @@ void streamermod_lua_register(lua_State *L)
         {"force_jump", l_force_jump},
         {"move_quest", l_move_quest},
         {"refresh_systems", l_refresh_systems},
+        {"run_current", l_run_current},
         {nullptr, nullptr},
     };
     luaL_newlib(L, fns);
