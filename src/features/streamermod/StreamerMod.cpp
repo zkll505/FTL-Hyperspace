@@ -8,6 +8,7 @@
 //                                      updating StarMap::addedQuests so the move survives save + reload.
 // Only one server per session, and only its /api/sync endpoint: other mods can't use this to reach elsewhere.
 #include "Global.h"
+#include "CrewMember_Extend.h"
 #include "luaInclude.h"
 #include <cstring>
 #include <mutex>
@@ -192,6 +193,35 @@ int l_run_current(lua_State *L)
     lua_pushboolean(L, ok);
     return 1;
 }
+
+// weather at the player's beacon now: the call FTL makes when an event changes the environment (0 none .. 6 PDS; target 0 = PDS fires at the player)
+int l_set_weather(lua_State *L)
+{
+    lua_Integer env = luaL_checkinteger(L, 1), target = luaL_optinteger(L, 2, 0);
+    WorldManager *w = G_->GetWorld();
+    bool ok = w && w->bStartedGame && env >= 0 && env <= 6;
+    if (ok) w->ModifyEnvironment((int)env, (int)target);
+    lua_pushboolean(L, ok);
+    return 1;
+}
+
+// change one player crew member's race (index into the ship's vCrewList), the way Hyperspace's transformRace power does
+int l_set_race(lua_State *L)
+{
+    lua_Integer i = luaL_checkinteger(L, 1);
+    std::string race = luaL_checkstring(L, 2);
+    WorldManager *w = G_->GetWorld();
+    ShipManager *p = w && w->bStartedGame && w->playerShip ? w->playerShip->shipManager : nullptr;
+    bool ok = p && i >= 0 && i < (lua_Integer)p->vCrewList.size();
+    if (ok)
+    {
+        CrewMember_Extend *ex = CM_EX(p->vCrewList[i]);
+        ex->originalRace = race;
+        ok = ex->TransformRace(race);
+    }
+    lua_pushboolean(L, ok);
+    return 1;
+}
 }
 
 void streamermod_lua_register(lua_State *L)
@@ -203,6 +233,8 @@ void streamermod_lua_register(lua_State *L)
         {"move_quest", l_move_quest},
         {"refresh_systems", l_refresh_systems},
         {"run_current", l_run_current},
+        {"set_weather", l_set_weather},
+        {"set_race", l_set_race},
         {nullptr, nullptr},
     };
     luaL_newlib(L, fns);
